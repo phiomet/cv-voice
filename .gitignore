@@ -1,0 +1,3 @@
+build/
+dist/
+*.ts3_plugin

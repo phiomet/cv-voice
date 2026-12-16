@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "Segoe UI", Roboto, sans-serif; background: #0f141b; color: #e8eef5; }
+  header { padding: 3.2rem 1.4rem 1rem; font-size: 1.9rem; font-weight: 700; }
+  .card { margin: 0 1rem 1rem; padding: 1.1rem 1.2rem; border-radius: 1rem; background: #1a222d; }
+  .row { display: flex; justify-content: space-between; align-items: baseline; }
+  .name { font-size: 1.05rem; font-weight: 600; }
+  .key { font-size: 0.8rem; color: #8a99ab; }
+  select, input[type=number] { width: 100%; margin-top: 0.8rem; padding: 0.7rem; border: 0; border-radius: 0.6rem;
+    background: #263140; color: #e8eef5; font-size: 1rem; }
+  .volume { display: flex; align-items: center; gap: 0.8rem; margin-top: 0.9rem; font-size: 0.9rem; color: #b8c4d2; }
+  input[type=range] { flex: 1; accent-color: #2f9e6e; }
+  .free { display: none; }
+  .hint { margin: 0.4rem 1.4rem 2rem; font-size: 0.8rem; color: #8a99ab; line-height: 1.4; }
+</style>
+</head>
+<body>
+<header>Funk</header>
+<div id="slots"></div>
+<p class="hint">Sprechen: Caps Lock für Kanal 1, N für Kanal 2. Bild hoch/runter ändert die Lautstärke des zuletzt genutzten Kanals. Auf welchem Ohr du welchen Kanal hörst, stellst du im TeamSpeak-Plugin ein.</p>
+<script>
+const KEYS = ['Caps Lock', 'N'];
+let state = { channels: [], free: false, slots: [{}, {}] };
+
+function post(name, data) {
+  fetch(`https://cv-voice/${name}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data || {}),
+  }).catch(() => {});
+}
+
+function option(value, label, selected) {
+  const o = document.createElement('option');
+  o.value = value;
+  o.textContent = label;
+  o.selected = selected;
+  return o;
+}
+
+function render() {
+  const root = document.getElementById('slots');
+  root.innerHTML = '';
+  state.slots.forEach((slot, i) => {
+    const index = i + 1;
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `<div class="row"><span class="name">Kanal ${index}</span><span class="key">${KEYS[i]}</span></div>`;
+
+    const select = document.createElement('select');
+    select.appendChild(option('', 'Aus', !slot.id));
+    state.channels.forEach((c) => select.appendChild(option(c.id, c.label, slot.id === c.id)));
+    const isFree = slot.id && slot.id.startsWith('f') && !state.channels.some((c) => c.id === slot.id);
+    if (state.free) select.appendChild(option('free', 'Freie Frequenz …', isFree));
+    card.appendChild(select);
+
+    const freq = document.createElement('input');
+    freq.type = 'number';
+    freq.min = 1;
+    freq.max = 999;
+    freq.placeholder = 'Frequenz 1–999';
+    freq.style.display = isFree ? 'block' : 'none';
+    if (isFree) freq.value = slot.id.slice(1);
+    card.appendChild(freq);
+
+    select.addEventListener('change', () => {
+      if (select.value === 'free') {
+        freq.style.display = 'block';
+        freq.focus();
+        return;
+      }
+      freq.style.display = 'none';
+      post('radioTune', { slot: index, id: select.value });
+    });
+    freq.addEventListener('change', () => {
+      const n = parseInt(freq.value, 10);
+      if (n >= 1 && n <= 999) post('radioTune', { slot: index, id: `f${n}` });
+    });
+
+    const vol = document.createElement('div');
+    vol.className = 'volume';
+    const percent = Math.round((slot.volume ?? 0.8) * 100);
+    vol.innerHTML = `<span>Lautstärke</span><input type="range" min="0" max="100" step="10" value="${percent}"><span class="pct">${percent} %</span>`;
+    const range = vol.querySelector('input');
+    range.addEventListener('input', () => { vol.querySelector('.pct').textContent = `${range.value} %`; });
+    range.addEventListener('change', () => post('radioVolume', { slot: index, volume: range.value / 100 }));
+    card.appendChild(vol);
+
+    root.appendChild(card);
+  });
+}
+
+window.addEventListener('message', (event) => {
+  const data = event.data && event.data.slots ? event.data : event.data && event.data.data;
+  if (!data || !Array.isArray(data.slots)) return;
+  state = { channels: data.channels || [], free: data.free === true, slots: data.slots };
+  render();
+});
+
+render();
+post('radioRefresh');
+</script>
+</body>
+</html>

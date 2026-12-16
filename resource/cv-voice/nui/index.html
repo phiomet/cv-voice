@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"></head>
+<body>
+<script>
+const PORT = 38110;
+let ws = null;
+let pending = null;
+
+function post(name, data) {
+    fetch(`https://${GetParentResourceName()}/${name}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data || {}),
+    }).catch(() => {});
+}
+
+function connect() {
+    ws = new WebSocket(`ws://127.0.0.1:${PORT}`);
+    ws.onopen = () => {
+        post('plugin', { connected: true });
+        ws.send(JSON.stringify({ t: 'hello' }));
+        if (pending) ws.send(pending);
+    };
+    ws.onmessage = (event) => {
+        try {
+            post('message', JSON.parse(event.data));
+        } catch (e) {}
+    };
+    ws.onclose = () => {
+        ws = null;
+        post('plugin', { connected: false });
+        setTimeout(connect, 3000);
+    };
+}
+
+window.addEventListener('message', (event) => {
+    if (!event.data) return;
+    if (event.data.t === 'update') {
+        pending = JSON.stringify(event.data);
+        if (ws && ws.readyState === WebSocket.OPEN) ws.send(pending);
+    } else if (event.data.t === 'join' && ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify(event.data));
+    }
+});
+
+connect();
+</script>
+</body>
+</html>
