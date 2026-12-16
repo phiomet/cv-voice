@@ -9,17 +9,21 @@ include(FetchContent)
 # Das SDK steht unter "all rights reserved" und wird deshalb nicht ins Repo kopiert
 FetchContent_Declare(ts3sdk
     GIT_REPOSITORY https://github.com/TeamSpeak-Systems/ts3client-pluginsdk.git
-    GIT_TAG master
-    GIT_SHALLOW TRUE)
+    GIT_TAG 4aa90a53aa150cbf81e13bc97e68c0431b26499f)
 FetchContent_Declare(json
     URL https://github.com/nlohmann/json/releases/download/v3.11.3/json.tar.xz)
 FetchContent_MakeAvailable(ts3sdk json)
+
+# Versionsangaben in den Dateieigenschaften der DLL (Produktname und -version, auch für die Signatur)
+string(REPLACE "." "," CV_VOICE_VERSION_COMMA "${PROJECT_VERSION}")
+configure_file(src/version.rc.in ${CMAKE_BINARY_DIR}/version.rc @ONLY)
 
 add_library(cv_voice SHARED
     src/plugin.cpp
     src/ws_server.cpp
     src/audio.cpp
-    src/settings.cpp)
+    src/settings.cpp
+    ${CMAKE_BINARY_DIR}/version.rc)
 target_include_directories(cv_voice PRIVATE ${ts3sdk_SOURCE_DIR}/include)
 target_link_libraries(cv_voice PRIVATE nlohmann_json::nlohmann_json ws2_32 bcrypt)
 target_compile_definitions(cv_voice PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX _CRT_SECURE_NO_WARNINGS

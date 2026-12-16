@@ -3,18 +3,16 @@ name: Plugin
 on:
   push:
     branches: [main]
-    tags: ['v*']
   pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
 
+# Prüft nur, ob das Plugin baut; signierte Releases entstehen lokal mit tools/release.ps1
 jobs:
   build:
     runs-on: windows-2022
-    outputs:
-      artifact-id: ${{ steps.upload.outputs.artifact-id }}
     steps:
       - uses: actions/checkout@v4
 
@@ -24,63 +22,8 @@ jobs:
       - name: Bauen
         run: cmake --build build --config Release
 
-      # Tag und Version in CMakeLists.txt müssen übereinstimmen
-      - name: Version prüfen
-        if: startsWith(github.ref, 'refs/tags/v')
-        shell: pwsh
-        run: |
-          $version = (Select-String -Path plugin/CMakeLists.txt -Pattern 'VERSION (\d+\.\d+\.\d+)').Matches[0].Groups[1].Value
-          if ("v$version" -ne "${{ github.ref_name }}") { throw "Tag ${{ github.ref_name }} passt nicht zu Version $version" }
-
-      - name: Unsigniertes Artefakt
-        id: upload
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
           name: cv_voice-unsigned
-          path: |
-            build/Release/cv_voice_win64.dll
-            build/package/package.ini
+          path: build/*.ts3_plugin
           if-no-files-found: error
-
-  release:
-    needs: build
-    if: startsWith(github.ref, 'refs/tags/v')
-    runs-on: windows-2022
-    permissions:
-      contents: write
-      actions: read
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: cv_voice-unsigned
-          path: dist
-
-      # Nur aktiv, sobald SignPath das Projekt freigegeben hat und die Variable gesetzt ist;
-      # jede Signatur muss zusätzlich bei SignPath von Hand bestätigt werden
-      - name: Bei SignPath signieren
-        if: vars.SIGNPATH_ORGANIZATION_ID != ''
-        uses: signpath/github-action-submit-signing-request@v1
-        with:
-          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
-          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
-          project-slug: cv-voice
-          signing-policy-slug: release-signing
-          github-artifact-id: ${{ needs.build.outputs.artifact-id }}
-          wait-for-completion: true
-          output-artifact-directory: dist
-
-      - name: Paket packen
-        shell: pwsh
-        run: |
-          $name = "cv_voice_$('${{ github.ref_name }}'.TrimStart('v')).ts3_plugin"
-          New-Item -ItemType Directory -Force stage/plugins | Out-Null
-          Copy-Item dist/package/package.ini stage/
-          Copy-Item dist/Release/cv_voice_win64.dll stage/plugins/
-          Compress-Archive -Path stage/* -DestinationPath "$name.zip"
-          Move-Item "$name.zip" $name
-          "PACKAGE=$name" >> $env:GITHUB_ENV
-
-      - name: Release anlegen
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release create "${{ github.ref_name }}" "${{ env.PACKAGE }}" --repo "${{ github.repository }}" --title "${{ github.ref_name }}" --generate-notes

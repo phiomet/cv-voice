@@ -18,9 +18,11 @@ mischt die Stimmen in TeamSpeak. Ohne verbundenes Spiel lässt das Plugin TeamSp
 
 ## Download
 
-Das Plugin gibt es als `.ts3_plugin` unter **Releases** (Doppelklick installiert es in TeamSpeak). Releases baut
-GitHub Actions aus dem getaggten Stand ([`.github/workflows/plugin.yml`](.github/workflows/plugin.yml)); zur
-Signatur siehe [`CODE_SIGNING.md`](CODE_SIGNING.md).
+Das Plugin gibt es als `.ts3_plugin` unter **Releases** (Doppelklick installiert es in TeamSpeak). Die DLL ist
+mit einem Certum-Open-Source-Zertifikat signiert, damit Windows (intelligente App-Steuerung) sie lädt.
+
+Deinstallieren: TeamSpeak → Extras → Optionen → Add-ons → „Chapter V Voice“ → Entfernen, oder die Datei
+`cv_voice_win64.dll` aus `%APPDATA%\TS3Client\plugins` löschen (TeamSpeak vorher beenden).
 
 ## Einrichtung
 
@@ -69,6 +71,16 @@ Mit `lb-phone` erscheint eine Funk-App, solange der Spieler Funkkanäle nutzen d
 
 Reichweite `Z` (Numpad `+`/`-`), Funk Kanal 1 `Feststelltaste`, Kanal 2 `N`, Funk lauter/leiser `Bild auf`/`Bild ab`,
 Megafon `B` (gedrückt halten). Alles in den FiveM-Tastenbelegungen änderbar.
+
+## Release (Maintainer)
+
+GitHub Actions prüft bei jedem Push nur den Build. Ein Release entsteht lokal, weil das Zertifikat
+(Certum SimplySign) eine Anmeldung per Handy braucht:
+
+1. Version in `plugin/CMakeLists.txt` anheben, committen und pushen.
+2. SimplySign Desktop anmelden.
+3. `pwsh tools/release.ps1 -Thumbprint <SHA1 des Zertifikats> -Publish` baut, signiert, prüft die Signatur,
+   packt `dist/cv_voice_<version>.ts3_plugin` und legt das Release `v<version>` an. Ohne `-Publish` nur das Paket.
 
 ## Lizenz
 

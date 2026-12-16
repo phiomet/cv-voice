@@ -5,7 +5,7 @@ name 'cv-voice'
 description 'Positionsabhängige Sprache, Telefon, Funk und Megafon über TeamSpeak 3 und das Plugin cv-voice'
 author 'phiomet'
 version '0.4.0'
-repository 'https://github.com/ExpressiVe-Roleplay/cv-voice'
+repository 'https://github.com/phiomet/cv-voice'
 
 lua54 'yes'
 
