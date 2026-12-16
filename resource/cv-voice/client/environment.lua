@@ -139,11 +139,11 @@ RegisterCommand('+megaphone', function()
 end, false)
 
 RegisterCommand('-megaphone', releaseMegaphone, false)
-RegisterKeyMapping('+megaphone', 'Megafon (gedrückt halten)', 'keyboard', 'B')
+RegisterKeyMapping('+megaphone', VoiceText 'key_megaphone', 'keyboard', 'B')
 
 RegisterNetEvent('cv-voice:megaphoneDenied', function()
     megaHeld = nil
-    notify('Kein Megafon: Du brauchst ein Megafon oder ein Einsatzfahrzeug im Dienst.', 'error')
+    notify(VoiceText 'megaphone_denied', 'error')
 end)
 
 local emoteActive = false

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de">
+<html>
 <head>
 <meta charset="utf-8">
 <style>
@@ -19,12 +19,15 @@
 </style>
 </head>
 <body>
-<header>Funk</header>
+<header id="title"></header>
 <div id="slots"></div>
-<p class="hint">Sprechen: Caps Lock für Kanal 1, N für Kanal 2. Bild hoch/runter ändert die Lautstärke des zuletzt genutzten Kanals. Auf welchem Ohr du welchen Kanal hörst, stellst du im TeamSpeak-Plugin ein.</p>
+<p class="hint" id="hint"></p>
 <script>
 const KEYS = ['Caps Lock', 'N'];
-let state = { channels: [], free: false, slots: [{}, {}] };
+let state = { channels: [], free: false, slots: [{}, {}], texts: {} };
+// Texte kommen aus locales.lua (app_*), Englisch nur bis zur ersten Nachricht
+const FALLBACK = { name: 'Radio', channel: 'Channel', off: 'Off', free: 'Free frequency …', frequency: 'Frequency 1–999', volume: 'Volume', hint: '' };
+const t = (key) => state.texts[key] || FALLBACK[key];
 
 function post(name, data) {
   fetch(`https://cv-voice/${name}`, {
@@ -43,26 +46,28 @@ function option(value, label, selected) {
 }
 
 function render() {
+  document.getElementById('title').textContent = t('name');
+  document.getElementById('hint').textContent = t('hint');
   const root = document.getElementById('slots');
   root.innerHTML = '';
   state.slots.forEach((slot, i) => {
     const index = i + 1;
     const card = document.createElement('div');
     card.className = 'card';
-    card.innerHTML = `<div class="row"><span class="name">Kanal ${index}</span><span class="key">${KEYS[i]}</span></div>`;
+    card.innerHTML = `<div class="row"><span class="name">${t('channel')} ${index}</span><span class="key">${KEYS[i]}</span></div>`;
 
     const select = document.createElement('select');
-    select.appendChild(option('', 'Aus', !slot.id));
+    select.appendChild(option('', t('off'), !slot.id));
     state.channels.forEach((c) => select.appendChild(option(c.id, c.label, slot.id === c.id)));
     const isFree = slot.id && slot.id.startsWith('f') && !state.channels.some((c) => c.id === slot.id);
-    if (state.free) select.appendChild(option('free', 'Freie Frequenz …', isFree));
+    if (state.free) select.appendChild(option('free', t('free'), isFree));
     card.appendChild(select);
 
     const freq = document.createElement('input');
     freq.type = 'number';
     freq.min = 1;
     freq.max = 999;
-    freq.placeholder = 'Frequenz 1–999';
+    freq.placeholder = t('frequency');
     freq.style.display = isFree ? 'block' : 'none';
     if (isFree) freq.value = slot.id.slice(1);
     card.appendChild(freq);
@@ -84,7 +89,7 @@ function render() {
     const vol = document.createElement('div');
     vol.className = 'volume';
     const percent = Math.round((slot.volume ?? 0.8) * 100);
-    vol.innerHTML = `<span>Lautstärke</span><input type="range" min="0" max="100" step="10" value="${percent}"><span class="pct">${percent} %</span>`;
+    vol.innerHTML = `<span>${t('volume')}</span><input type="range" min="0" max="100" step="10" value="${percent}"><span class="pct">${percent} %</span>`;
     const range = vol.querySelector('input');
     range.addEventListener('input', () => { vol.querySelector('.pct').textContent = `${range.value} %`; });
     range.addEventListener('change', () => post('radioVolume', { slot: index, volume: range.value / 100 }));
@@ -97,7 +102,7 @@ function render() {
 window.addEventListener('message', (event) => {
   const data = event.data && event.data.slots ? event.data : event.data && event.data.data;
   if (!data || !Array.isArray(data.slots)) return;
-  state = { channels: data.channels || [], free: data.free === true, slots: data.slots };
+  state = { channels: data.channels || [], free: data.free === true, slots: data.slots, texts: data.texts || {} };
   render();
 });
 

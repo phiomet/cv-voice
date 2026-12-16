@@ -2,7 +2,7 @@ fx_version 'cerulean'
 game 'gta5'
 
 name 'cv-voice'
-description 'Positionsabhängige Sprache, Telefon, Funk und Megafon über TeamSpeak 3 und das Plugin cv-voice'
+description 'Proximity voice, phone, radio and megaphone via TeamSpeak 3 / Positionsabhängige Sprache über TeamSpeak 3'
 author 'phiomet'
 version '0.4.0'
 repository 'https://github.com/phiomet/cv-voice'
@@ -19,6 +19,7 @@ files {
 
 shared_scripts {
     'config.lua',
+    'locales.lua',
     'bridge/shared.lua',
 }
 

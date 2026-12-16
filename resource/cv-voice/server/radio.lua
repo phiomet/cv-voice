@@ -42,7 +42,7 @@ end
 
 local function label(id)
     local channel = channelById[id]
-    return channel and channel.label or ('Frequenz %s'):format(id:sub(2))
+    return channel and channel.label or VoiceText('radio_frequency', id:sub(2))
 end
 
 local function stopTalking(src)

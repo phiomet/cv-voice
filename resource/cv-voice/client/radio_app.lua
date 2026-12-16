@@ -9,6 +9,7 @@ local function push()
         exports['lb-phone']:SendCustomAppMessage(APP, {
             channels = channels,
             free = freeFrequencies,
+            texts = VoiceAppTexts(),
             slots = exports['cv-voice']:GetRadio(),
         })
     end
@@ -28,8 +29,8 @@ local function setRegistered(visible)
     local resource = GetCurrentResourceName()
     exports['lb-phone']:AddCustomApp {
         identifier = APP,
-        name = 'Funk',
-        description = 'Funkgerät für Polizei und Medics im Dienst',
+        name = VoiceText 'app_name',
+        description = VoiceText 'app_description',
         developer = 'cv-voice',
         defaultApp = true,
         size = 1200,

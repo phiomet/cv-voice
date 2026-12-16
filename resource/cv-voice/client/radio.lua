@@ -2,7 +2,7 @@ local GOOD_RECEPTION = 250.0
 local WORST_RECEPTION = 1500.0
 local MAX_NOISE = 0.85
 local VOLUME_STEP = 0.1
-local SLOT_NAMES = { 'Kanal 1', 'Kanal 2' }
+local SLOT_NAMES = { VoiceText 'radio_slot_1', VoiceText 'radio_slot_2' }
 
 local slots = { { volume = 0.8 }, { volume = 0.8 } }
 ---@type table<string, table<number, { tsId: number, distance: number }>>
@@ -106,7 +106,7 @@ local function startTalking(index)
     end
     local slot = slots[index]
     if not slot.id then
-        notify(('Funk %s ist nicht eingestellt.'):format(SLOT_NAMES[index]), 'error')
+        notify(VoiceText('radio_not_tuned', SLOT_NAMES[index]), 'error')
         return
     end
     if LocalPlayer.state.down then
@@ -135,7 +135,7 @@ end, false)
 RegisterCommand('-radioprimary', function()
     stopTalking(1)
 end, false)
-RegisterKeyMapping('+radioprimary', 'Funk: Kanal 1 sprechen', 'keyboard', 'CAPITAL')
+RegisterKeyMapping('+radioprimary', VoiceText 'key_radio_1', 'keyboard', 'CAPITAL')
 
 RegisterCommand('+radiosecondary', function()
     startTalking(2)
@@ -143,7 +143,7 @@ end, false)
 RegisterCommand('-radiosecondary', function()
     stopTalking(2)
 end, false)
-RegisterKeyMapping('+radiosecondary', 'Funk: Kanal 2 sprechen', 'keyboard', 'N')
+RegisterKeyMapping('+radiosecondary', VoiceText 'key_radio_2', 'keyboard', 'N')
 
 local function setVolume(index, volume)
     local slot = slots[index]
@@ -155,18 +155,18 @@ end
 
 local function stepVolume(delta)
     local volume = setVolume(lastSlot, slots[lastSlot].volume + delta)
-    notify(('Funk %s: Lautstärke %d %%'):format(SLOT_NAMES[lastSlot], math.floor(volume * 100 + 0.5)), 'info', 1500)
+    notify(VoiceText('radio_volume', SLOT_NAMES[lastSlot], math.floor(volume * 100 + 0.5)), 'info', 1500)
 end
 
 RegisterCommand('radiovolup', function()
     stepVolume(VOLUME_STEP)
 end, false)
-RegisterKeyMapping('radiovolup', 'Funk: lauter', 'keyboard', 'PAGEUP')
+RegisterKeyMapping('radiovolup', VoiceText 'key_radio_up', 'keyboard', 'PAGEUP')
 
 RegisterCommand('radiovoldown', function()
     stepVolume(-VOLUME_STEP)
 end, false)
-RegisterKeyMapping('radiovoldown', 'Funk: leiser', 'keyboard', 'PAGEDOWN')
+RegisterKeyMapping('radiovoldown', VoiceText 'key_radio_down', 'keyboard', 'PAGEDOWN')
 
 RegisterNetEvent('cv-voice:radioTuned', function(index, id, label)
     local slot = slots[index]
@@ -181,9 +181,9 @@ RegisterNetEvent('cv-voice:radioTuned', function(index, id, label)
     changed()
     TriggerEvent 'cv-voice:radioChanged'
     if id then
-        notify(('Funk %s: %s'):format(SLOT_NAMES[index], label), 'info', 2500)
+        notify(VoiceText('radio_tuned', SLOT_NAMES[index], label), 'info', 2500)
     else
-        notify(('Funk %s: aus'):format(SLOT_NAMES[index]), 'info', 2500)
+        notify(VoiceText('radio_off', SLOT_NAMES[index]), 'info', 2500)
     end
 end)
 

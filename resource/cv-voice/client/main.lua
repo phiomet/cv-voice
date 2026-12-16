@@ -1,9 +1,9 @@
 local RANGES = {
-    { label = 'Flüstern', meters = 1.0 },
-    { label = 'Leise', meters = 3.0 },
-    { label = 'Normal', meters = 8.0 },
-    { label = 'Laut', meters = 15.0 },
-    { label = 'Rufen', meters = 30.0 },
+    { label = VoiceText 'range_whisper', meters = 1.0 },
+    { label = VoiceText 'range_quiet', meters = 3.0 },
+    { label = VoiceText 'range_normal', meters = 8.0 },
+    { label = VoiceText 'range_loud', meters = 15.0 },
+    { label = VoiceText 'range_shout', meters = 30.0 },
 }
 local DEFAULT_RANGE = 3
 local DOWN_MUTE_MS = 60 * 1000
@@ -53,25 +53,25 @@ local function effectiveRange()
 end
 
 local function serverHint()
-    return SERVER_ADDRESS ~= '' and SERVER_ADDRESS or 'dem TeamSpeak des Servers'
+    return SERVER_ADDRESS ~= '' and SERVER_ADDRESS or VoiceText 'server_fallback'
 end
 
 -- Nil, wenn die Sprache funktioniert, sonst der Hinweis an den Spieler
 local function voiceProblem()
     if not pluginConnected then
-        return 'Sprache aus: TeamSpeak mit dem Chapter-V-Voice-Plugin ist nicht verbunden.'
+        return VoiceText 'problem_plugin'
     end
     if (tsState.clientId or 0) == 0 then
-        return ('Sprache aus: Verbinde TeamSpeak mit %s.'):format(serverHint())
+        return VoiceText('problem_connect', serverHint())
     end
     if SERVER_UID ~= '' and tsState.serverUid ~= SERVER_UID then
-        return ('Sprache aus: Falscher TeamSpeak-Server. Verbinde dich mit %s.'):format(serverHint())
+        return VoiceText('problem_wrong_server', serverHint())
     end
     if tsState.joinError == 'notFound' or tsState.joinError == 'denied' then
-        return 'Sprache aus: Der Wechsel in den Ingame-Channel ist fehlgeschlagen. Verbinde TeamSpeak neu oder melde dich beim Support.'
+        return VoiceText 'problem_join'
     end
     if tsState.joined and not tsState.inChannel and not tsState.held then
-        return 'Sprache aus: Du bist nicht im Ingame-Channel. Verbinde TeamSpeak neu.'
+        return VoiceText 'problem_channel'
     end
     return nil
 end
@@ -256,7 +256,7 @@ local function scheduleCheck()
         if problem then
             notify(problem, 'error', 10000)
         elseif shownProblem then
-            notify('Sprache verbunden.', 'success')
+            notify(VoiceText 'connected', 'success')
         end
         shownProblem = problem
     end)
@@ -463,16 +463,9 @@ local function setRange(index)
     publishRange()
     local range = RANGES[rangeIndex]
     if downPhase then
-        notify(
-            ('Sprachreichweite: %s, solange du bewusstlos bist höchstens %d m'):format(
-                range.label,
-                math.floor(DOWN_RANGE)
-            ),
-            'info',
-            2500
-        )
+        notify(VoiceText('range_down', range.label, math.floor(DOWN_RANGE)), 'info', 2500)
     else
-        notify(('Sprachreichweite: %s (%d m)'):format(range.label, math.floor(range.meters)), 'info', 2500)
+        notify(VoiceText('range_set', range.label, math.floor(range.meters)), 'info', 2500)
     end
     showRange()
 end
@@ -480,18 +473,18 @@ end
 RegisterCommand('voicerange', function()
     setRange(rangeIndex % #RANGES + 1)
 end, false)
-RegisterKeyMapping('voicerange', 'Sprachreichweite umschalten', 'keyboard', 'Z')
+RegisterKeyMapping('voicerange', VoiceText 'key_range', 'keyboard', 'Z')
 
 -- Ohne Umlauf: an der größten bzw. kleinsten Stufe bleibt es dort
 RegisterCommand('voicerangeup', function()
     setRange(rangeIndex + 1)
 end, false)
-RegisterKeyMapping('voicerangeup', 'Sprachreichweite erhöhen', 'keyboard', 'ADD')
+RegisterKeyMapping('voicerangeup', VoiceText 'key_range_up', 'keyboard', 'ADD')
 
 RegisterCommand('voicerangedown', function()
     setRange(rangeIndex - 1)
 end, false)
-RegisterKeyMapping('voicerangedown', 'Sprachreichweite verringern', 'keyboard', 'SUBTRACT')
+RegisterKeyMapping('voicerangedown', VoiceText 'key_range_down', 'keyboard', 'SUBTRACT')
 
 CreateThread(function()
     publishRange()
@@ -500,14 +493,14 @@ end)
 RegisterCommand('voicetest', function()
     if tonePos then
         tonePos = nil
-        notify 'Voice-Testton aus.'
+        notify(VoiceText 'tone_off')
         return
     end
     local ped = PlayerPedId()
     tonePos = GetOffsetFromEntityInWorldCoords(ped, 0.0, 6.0, 0.6)
-    notify('Voice-Testton 6 m vor dir. Dreh dich und lauf herum, /voicetest beendet ihn.', 'info', 8000)
+    notify(VoiceText 'tone_on', 'info', 8000)
     if not pluginConnected then
-        notify('Plugin ist nicht verbunden, der Ton bleibt stumm.', 'error')
+        notify(VoiceText 'tone_no_plugin', 'error')
     end
 end, false)
 
@@ -521,11 +514,11 @@ RegisterCommand('voicestatus', function()
             )
         )
     end
-    notify 'Voice-Status steht in der F8-Konsole.'
+    notify(VoiceText 'status_console')
 end, false)
 
-TriggerEvent('chat:addSuggestion', '/voicerange', 'Sprachreichweite umschalten (Taste Z)')
-TriggerEvent('chat:addSuggestion', '/voicerangeup', 'Sprachreichweite erhöhen (Numpad +)')
-TriggerEvent('chat:addSuggestion', '/voicerangedown', 'Sprachreichweite verringern (Numpad -)')
-TriggerEvent('chat:addSuggestion', '/voicetest', 'Voice-Testton an fester Stelle vor dir ein- oder ausschalten')
-TriggerEvent('chat:addSuggestion', '/voicestatus', 'Voice-Plugin und TeamSpeak-Zuordnung in der F8-Konsole anzeigen')
+TriggerEvent('chat:addSuggestion', '/voicerange', VoiceText 'cmd_range')
+TriggerEvent('chat:addSuggestion', '/voicerangeup', VoiceText 'cmd_range_up')
+TriggerEvent('chat:addSuggestion', '/voicerangedown', VoiceText 'cmd_range_down')
+TriggerEvent('chat:addSuggestion', '/voicetest', VoiceText 'cmd_test')
+TriggerEvent('chat:addSuggestion', '/voicestatus', VoiceText 'cmd_status')

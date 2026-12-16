@@ -9,17 +9,18 @@ on:
 permissions:
   contents: read
 
-# Prüft nur, ob das Plugin baut; signierte Releases entstehen lokal mit tools/release.ps1
+# Prüft nur den Build; signierte Releases entstehen lokal mit tools/release.ps1
+# Build check only; signed releases are made locally with tools/release.ps1
 jobs:
   build:
     runs-on: windows-2022
     steps:
       - uses: actions/checkout@v4
 
-      - name: Konfigurieren
+      - name: Konfigurieren / Configure
         run: cmake -S plugin -B build -G "Visual Studio 17 2022" -A x64
 
-      - name: Bauen
+      - name: Bauen / Build
         run: cmake --build build --config Release
 
       - uses: actions/upload-artifact@v4

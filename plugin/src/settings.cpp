@@ -1,14 +1,12 @@
 #include "settings.h"
 
+#include "i18n.h"
 
 namespace {
 
 constexpr int kIdOk = 100;
 constexpr int kIdCancel = 101;
 constexpr int kIdCombo = 200;
-
-const wchar_t* kOutputs[3] = {L"Telefon", L"Funk Kanal 1", L"Funk Kanal 2"};
-const wchar_t* kChoices[3] = {L"Linkes Ohr", L"Beide Ohren", L"Rechtes Ohr"};
 
 struct DialogState {
     int ears[3];
@@ -30,19 +28,19 @@ LRESULT CALLBACK DialogProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
             SendMessageW(child, WM_SETFONT, reinterpret_cast<WPARAM>(font), TRUE);
             return child;
         };
-        add(L"STATIC", L"Auf welchem Ohr hörst du was?", 0, 16, 14, 300, 20, 0);
+        add(L"STATIC", T().settingsQuestion, 0, 16, 14, 300, 20, 0);
         for (int o = 0; o < 3; ++o) {
             int y = 46 + o * 36;
-            add(L"STATIC", kOutputs[o], 0, 16, y + 4, 110, 20, 0);
+            add(L"STATIC", T().outputsW[o], 0, 16, y + 4, 110, 20, 0);
             HWND combo = add(L"COMBOBOX", L"", CBS_DROPDOWNLIST | WS_TABSTOP, 130, y, 170, 200, kIdCombo + o);
-            for (const wchar_t* choice : kChoices) {
+            for (const wchar_t* choice : T().choicesW) {
                 SendMessageW(combo, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(choice));
             }
             SendMessageW(combo, CB_SETCURSEL, state->ears[o] + 1, 0);
             state->combos[o] = combo;
         }
-        add(L"BUTTON", L"Speichern", BS_DEFPUSHBUTTON | WS_TABSTOP, 130, 160, 82, 26, kIdOk);
-        add(L"BUTTON", L"Abbrechen", WS_TABSTOP, 218, 160, 82, 26, kIdCancel);
+        add(L"BUTTON", T().save, BS_DEFPUSHBUTTON | WS_TABSTOP, 130, 160, 82, 26, kIdOk);
+        add(L"BUTTON", T().cancel, WS_TABSTOP, 218, 160, 82, 26, kIdCancel);
         return 0;
     }
     case WM_COMMAND:
@@ -85,7 +83,7 @@ bool EditEars(int ears[3]) {
     DWORD style = WS_CAPTION | WS_SYSMENU | WS_POPUP;
     AdjustWindowRect(&rect, style, FALSE);
     int w = rect.right - rect.left, h = rect.bottom - rect.top;
-    HWND hwnd = CreateWindowExW(WS_EX_DLGMODALFRAME | WS_EX_TOPMOST, wc.lpszClassName, L"Chapter V Voice – Einstellungen",
+    HWND hwnd = CreateWindowExW(WS_EX_DLGMODALFRAME | WS_EX_TOPMOST, wc.lpszClassName, T().settingsTitle,
                                 style, (GetSystemMetrics(SM_CXSCREEN) - w) / 2, (GetSystemMetrics(SM_CYSCREEN) - h) / 2,
                                 w, h, nullptr, nullptr, wc.hInstance, &state);
     if (!hwnd) {

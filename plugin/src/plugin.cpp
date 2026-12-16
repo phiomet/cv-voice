@@ -18,6 +18,7 @@
 #include "ts3_functions.h"
 
 #include "audio.h"
+#include "i18n.h"
 #include "settings.h"
 #include "ws_server.h"
 
@@ -54,9 +55,7 @@ void Log(const std::string& text, LogLevel level = LogLevel_INFO) {
 std::mutex g_earMutex;
 int g_ears[3] = {1, -1, 1};  // Telefon, Funk Kanal 1, Funk Kanal 2
 std::string g_pluginId;
-const char* kOutputs[3] = {"Telefon", "Funk Kanal 1", "Funk Kanal 2"};
 const char* kEarKeys[3] = {"phone", "radio1", "radio2"};
-const char* kChoices[3] = {"linkes Ohr", "beide Ohren", "rechtes Ohr"};
 
 std::string ConfigFile() {
     char path[512] = {};
@@ -347,7 +346,7 @@ PLUGINS_EXPORTDLL const char* ts3plugin_version() { return CV_VOICE_VERSION; }
 PLUGINS_EXPORTDLL int ts3plugin_apiVersion() { return kApiVersion; }
 PLUGINS_EXPORTDLL const char* ts3plugin_author() { return "phiomet"; }
 PLUGINS_EXPORTDLL const char* ts3plugin_description() {
-    return "Positionsabhängige Sprache für den Rollenspielserver.";
+    return T().description;
 }
 PLUGINS_EXPORTDLL void ts3plugin_setFunctionPointers(const struct TS3Functions funcs) { ts3 = funcs; }
 
@@ -408,7 +407,7 @@ PLUGINS_EXPORTDLL void ts3plugin_infoData(uint64 schid, uint64 id, enum PluginIt
         return;
     }
     std::string version = MetaVersion(ClientMeta(schid, static_cast<anyID>(id)));
-    std::string text = "Version: " + (version.empty() ? std::string("nicht aktiv") : version);
+    std::string text = "Version: " + (version.empty() ? std::string(T().inactive) : version);
     *data = static_cast<char*>(malloc(text.size() + 1));
     if (*data) {
         memcpy(*data, text.c_str(), text.size() + 1);
@@ -447,7 +446,7 @@ PLUGINS_EXPORTDLL void ts3plugin_initMenus(struct PluginMenuItem*** menuItems, c
         auto* item = (struct PluginMenuItem*)malloc(sizeof(struct PluginMenuItem));
         item->type = PLUGIN_MENU_TYPE_GLOBAL;
         item->id = i + 1;
-        std::string text = std::string(kOutputs[i / 3]) + ": " + kChoices[i % 3];
+        std::string text = std::string(T().outputs[i / 3]) + ": " + T().choices[i % 3];
         strncpy_s(item->text, sizeof(item->text), text.c_str(), _TRUNCATE);
         item->icon[0] = '\0';
         (*menuItems)[i] = item;

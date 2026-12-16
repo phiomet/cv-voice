@@ -3,4 +3,4 @@ Type = Plugin
 Author = phiomet
 Version = @PROJECT_VERSION@
 Platforms = win64
-Description = Positionsabhängige Sprache, Telefon und Funk für den Rollenspielserver Chapter V.
+Description = Proximity voice, phone and radio for FiveM / Positionsabhängige Sprache, Telefon und Funk für FiveM.
