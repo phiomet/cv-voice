@@ -17,7 +17,7 @@ BEGIN
             VALUE "FileDescription", "Chapter V Voice - TeamSpeak 3 plugin"
             VALUE "FileVersion", "@PROJECT_VERSION@"
             VALUE "InternalName", "cv_voice_win64"
-            VALUE "LegalCopyright", "Copyright (c) 2026 phiomet, MIT License"
+            VALUE "LegalCopyright", "Copyright (c) 2026 Alexander Roll-Juranek (phiomet), MIT License"
             VALUE "OriginalFilename", "cv_voice_win64.dll"
             VALUE "ProductName", "cv-voice"
             VALUE "ProductVersion", "@PROJECT_VERSION@"

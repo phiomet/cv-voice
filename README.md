@@ -91,7 +91,7 @@ GitHub Actions prüft bei jedem Push nur den Build. Ein Release entsteht lokal, 
 
 ### Lizenz
 
-MIT, siehe [`LICENSE`](LICENSE). Das TeamSpeak-Plugin-SDK lädt der Build herunter; es ist nicht Teil dieses Repos
+MIT, © 2026 Alexander Roll-Juranek (phiomet), siehe [`LICENSE`](LICENSE). Das TeamSpeak-Plugin-SDK lädt der Build herunter; es ist nicht Teil dieses Repos
 und steht unter der Lizenz von TeamSpeak.
 
 ---
@@ -183,5 +183,5 @@ GitHub Actions only checks the build on every push. Releases are made locally be
 
 ### License
 
-MIT, see [`LICENSE`](LICENSE). The TeamSpeak plugin SDK is downloaded by the build; it is not part of this
+MIT, © 2026 Alexander Roll-Juranek (phiomet), see [`LICENSE`](LICENSE). The TeamSpeak plugin SDK is downloaded by the build; it is not part of this
 repository and is licensed by TeamSpeak.
