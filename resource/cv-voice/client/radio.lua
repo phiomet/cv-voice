@@ -117,6 +117,7 @@ local function startTalking(index)
     playClick(true)
     playAnim(true)
     TriggerServerEvent('cv-voice:radioTalk', index, true, towerDistance())
+    TriggerEvent 'cv-voice:radioChanged'
 end
 
 local function stopTalking(index)
@@ -127,6 +128,7 @@ local function stopTalking(index)
     playClick(false)
     playAnim(false)
     TriggerServerEvent('cv-voice:radioTalk', index, false)
+    TriggerEvent 'cv-voice:radioChanged'
 end
 
 RegisterCommand('+radioprimary', function()
@@ -213,8 +215,8 @@ end)
 -- Für die Funk-App
 exports('GetRadio', function()
     return {
-        { id = slots[1].id, label = slots[1].label, volume = slots[1].volume },
-        { id = slots[2].id, label = slots[2].label, volume = slots[2].volume },
+        { id = slots[1].id, label = slots[1].label, volume = slots[1].volume, talking = talkingSlot == 1 },
+        { id = slots[2].id, label = slots[2].label, volume = slots[2].volume, talking = talkingSlot == 2 },
     }
 end)
 

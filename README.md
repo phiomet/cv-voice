@@ -65,7 +65,8 @@ Eigenes Framework: `bridge/server.lua` und `bridge/client.lua` um einen Zweig er
 ### Schnittstellen
 
 Client-Exports: `GetState()`, `SetCallVolume(volume)`, `GetRadio()`, `TuneRadio(slot, id)`,
-`SetRadioVolume(slot, volume)`, `RequestRadioChannels()`. Lokales Event `cv-voice:stateChanged(state)` für ein HUD.
+`SetRadioVolume(slot, volume)`, `RequestRadioChannels()`. Lokale Events für ein HUD: `cv-voice:stateChanged(state)` und `cv-voice:radioChanged`
+(danach `GetRadio()` lesen; je Slot `id`, `label`, `volume`, `talking`).
 
 Server-Exports: `AddToCall(src, callId)`, `RemoveFromCall(src)`, `SetCallMuted(src, muted)`,
 `SetPhoneSpeaker(src, enabled)`, `SetIntercom(src, targets, enabled)`, `SetIsolated(src, isolated)`.
@@ -156,7 +157,8 @@ Other frameworks: add a branch to `bridge/server.lua` and `bridge/client.lua`. M
 ### API
 
 Client exports: `GetState()`, `SetCallVolume(volume)`, `GetRadio()`, `TuneRadio(slot, id)`,
-`SetRadioVolume(slot, volume)`, `RequestRadioChannels()`. Local event `cv-voice:stateChanged(state)` for a HUD.
+`SetRadioVolume(slot, volume)`, `RequestRadioChannels()`. Local events for a HUD: `cv-voice:stateChanged(state)` and `cv-voice:radioChanged`
+(then read `GetRadio()`; per slot `id`, `label`, `volume`, `talking`).
 
 Server exports: `AddToCall(src, callId)`, `RemoveFromCall(src)`, `SetCallMuted(src, muted)`,
 `SetPhoneSpeaker(src, enabled)`, `SetIntercom(src, targets, enabled)`, `SetIsolated(src, isolated)`.
